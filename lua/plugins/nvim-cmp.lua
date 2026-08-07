@@ -43,6 +43,23 @@ return {
         ["<C-f>"] = cmp.mapping.scroll_docs(1),
         ["<C-Space>"] = cmp.mapping.complete(),
         ["<C-e>"] = cmp.mapping.abort(),
+        -- <Tab>/<S-Tab> : navigue entre les placeholders d'un snippet actif
+        -- (ex: paramètres d'une fonction insérée via l'autocomplétion clangd).
+        -- Ne fait rien de spécial en dehors d'un snippet -> comportement Tab normal.
+        ["<Tab>"] = cmp.mapping(function(fallback)
+          if luasnip.expand_or_jumpable() then
+            luasnip.expand_or_jump()
+          else
+            fallback()
+          end
+        end, { "i", "s" }),
+        ["<S-Tab>"] = cmp.mapping(function(fallback)
+          if luasnip.jumpable(-1) then
+            luasnip.jump(-1)
+          else
+            fallback()
+          end
+        end, { "i", "s" }),
         -- <CR> : unique propriétaire de la touche Entrée en mode insertion
         -- (voir autopairs.lua, map_cr = false).
         --   * menu de complétion ouvert -> valide la sélection courante

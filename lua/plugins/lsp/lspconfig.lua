@@ -159,6 +159,11 @@ return {
 					"--function-arg-placeholders",
 					"--all-scopes-completion",
 					"--fallback-style=llvm",
+					-- Autorise clangd à interroger directement les compilateurs
+					-- cross (ex: ps2dev) listés dans compile_commands.json pour
+					-- en déduire target/includes système, au lieu de les coder
+					-- en dur dans un .clangd par projet.
+					"--query-driver=/usr/local/ps2dev/**",
 				},
 				init_options = {
 					usePlaceholders = true,
