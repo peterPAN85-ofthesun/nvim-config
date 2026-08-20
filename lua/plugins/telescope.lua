@@ -20,6 +20,10 @@ return {
         path_display = { "smart" },
         file_ignore_patterns = { ".git/", "node_modules" },
 
+        -- Bordures arrondies au lieu des coins carrés par défaut
+        border = true,
+        borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
+
         -- Fix ft_to_lang error by disabling treesitter highlighting in previewer
         preview = {
           treesitter = false,

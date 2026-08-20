@@ -31,6 +31,10 @@ return {
       completion = {
         completeopt = "menu,menuone,preview,noselect",
       },
+      window = {
+        completion = cmp.config.window.bordered(),
+        documentation = cmp.config.window.bordered(),
+      },
       snippet = { -- on utilise luasnip comme moteur de snippets
         expand = function(args)
           luasnip.lsp_expand(args.body)

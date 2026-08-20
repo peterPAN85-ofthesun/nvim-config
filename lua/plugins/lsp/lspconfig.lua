@@ -197,6 +197,7 @@ return {
 					[vim.diagnostic.severity.HINT] = "󰌵",
 				},
 			},
+			float = { border = "rounded" },
 		})
 		-- Python LSP (pylsp)
 		vim.lsp.config("pylsp", {

@@ -136,3 +136,12 @@ keymap("n", "<leader>4dg", function() compile_and_run("gdb") end,
 	{ desc = "Compiler et lancer gdb sur le fichier courant" })
 keymap("n", "<leader>4dv", function() compile_and_run("valgrind") end,
 	{ desc = "Compiler et lancer valgrind sur le fichier courant" })
+
+-- Open compiler
+keymap("n", "<F6>", "<cmd>CompilerOpen<cr>", { desc = "Ouvrir le compiler" })
+
+-- Redo last selected option (CompilerStop first, to dispose all tasks before redo)
+keymap("n", "<S-F6>", "<cmd>CompilerStop<cr><cmd>CompilerRedo<cr>", { desc = "Relancer la dernière option de compilation sélectionnée" })
+
+-- Toggle compiler results
+keymap("n", "<S-F7>", "<cmd>CompilerToggleResults<cr>", { desc = "Afficher/masquer les résultats du compiler" })

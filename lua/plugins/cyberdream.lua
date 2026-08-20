@@ -45,6 +45,7 @@ return {
 				}
 			end,
 		})
-		vim.cmd("colorscheme cyberdream")
+		-- colorscheme cyberdream : désactivé, on essaie kanagawa (voir kanagawa.lua)
+		-- pour revenir : vim.cmd("colorscheme cyberdream")
 	end,
 }
