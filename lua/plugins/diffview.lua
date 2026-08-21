@@ -20,11 +20,23 @@ return {
 	opts = {
 		enhanced_diff_hl = true,
 		view = {
-			-- Vue 3-way pour la résolution de conflits : OURS | base | THEIRS
+			-- Résolution de conflits : OURS | THEIRS en haut, fichier fusionné en
+			-- bas. (Passer à "diff4_mixed" pour avoir aussi la BASE en haut.)
 			merge_tool = {
 				layout = "diff3_mixed",
 				disable_diagnostics = true,
 			},
 		},
+		hooks = {
+			-- Étiquette le rôle de chaque fenêtre (OURS / THEIRS / BASE / RÉSULTAT)
+			-- pour affichage dans la winbar par lualine.
+			diff_buf_win_enter = function(bufnr, winid, ctx)
+				require("core.diffview_role").set(bufnr, winid, ctx)
+			end,
+		},
 	},
+	config = function(_, opts)
+		require("diffview").setup(opts)
+		require("core.diffview_role").setup_highlights()
+	end,
 }
