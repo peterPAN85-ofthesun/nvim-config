@@ -83,16 +83,17 @@ setup_clipboard()
 opt.splitright = true     -- le split vertical d'une fenêtre s'affiche à droite
 opt.splitbelow = true     -- le split horizontal d'une fenêtre s'affiche en bas
 
--- Caractères de séparation des fenêtres : traits pleins et continus.
+-- Caractères de séparation des fenêtres : traits épais (heavy box-drawing),
+-- plus marqués visuellement que les traits fins par défaut.
 -- La *couleur* du séparateur est définie par WinSeparator (voir cyberdream.lua).
 opt.fillchars = {
-	vert = "│",       -- séparateur des splits verticaux (vsp)
-	horiz = "─",      -- séparateur des splits horizontaux (sp)
-	horizup = "┴",
-	horizdown = "┬",
-	vertleft = "┤",
-	vertright = "├",
-	verthoriz = "┼",
+	vert = "┃",       -- séparateur des splits verticaux (vsp)
+	horiz = "━",      -- séparateur des splits horizontaux (sp)
+	horizup = "┻",
+	horizdown = "┳",
+	vertleft = "┫",
+	vertright = "┣",
+	verthoriz = "╋",
 	eob = " ",        -- masque les « ~ » des lignes vides en fin de buffer
 }
 
