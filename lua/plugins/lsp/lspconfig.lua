@@ -117,7 +117,7 @@ return {
 		{ "K",          show_signature_next,                               desc = "Show documentation for what is under cursor",     mode = "n" },
 		{ "<leader>K",  vim.lsp.buf.hover,                                 desc = "Show documentation for what is under the cursor", mode = "n" },
 		{ "<leader>F",  "<cmd>lua vim.lsp.buf.format({async = true})<cr>", desc = "Format buffer",                                   mode = { "n", "x" } },
-		{ "<leader>rs", ":LspRestart<CR>",                                 desc = "Restart LSP",                                     mode = "n" },
+		{ "<leader>rs", "<cmd>lsp restart<CR>",                            desc = "Restart LSP",                                     mode = "n" },
 	},
 
 
