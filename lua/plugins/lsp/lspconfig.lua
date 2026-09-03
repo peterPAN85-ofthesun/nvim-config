@@ -72,6 +72,37 @@ local function show_signature_next()
 	end, bufnr)
 end
 
+-- Resout, via clangd (textDocument/documentLink), le dossier (recursif) de chaque
+-- header/librairie inclus dans le buffer donne. Retourne { cwd, dossier_include_1, ... }.
+-- Ex: #include <kernel.h> resolu vers /usr/local/ps2dev/ee/include/kernel.h -> tout
+-- /usr/local/ps2dev/ee/include est ajoute (pas seulement kernel.h).
+local function get_include_search_dirs(bufnr)
+	local search_dirs = { vim.fn.getcwd() }
+	local clients = vim.lsp.get_clients({ bufnr = bufnr, name = "clangd" })
+
+	if not clients[1] then
+		return search_dirs, false
+	end
+
+	local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
+	local results = vim.lsp.buf_request_sync(bufnr, "textDocument/documentLink", params, 2000)
+	local seen = {}
+	for _, res in pairs(results or {}) do
+		for _, link in ipairs((res.result) or {}) do
+			if link.target then
+				local path = vim.uri_to_fname(link.target)
+				local dir = vim.fn.fnamemodify(path, ":h")
+				if not seen[dir] and vim.fn.isdirectory(dir) == 1 then
+					seen[dir] = true
+					table.insert(search_dirs, dir)
+				end
+			end
+		end
+	end
+
+	return search_dirs, true
+end
+
 
 return {
 	"neovim/nvim-lspconfig",
@@ -118,6 +149,267 @@ return {
 		{ "<leader>K",  vim.lsp.buf.hover,                                 desc = "Show documentation for what is under the cursor", mode = "n" },
 		{ "<leader>F",  "<cmd>lua vim.lsp.buf.format({async = true})<cr>", desc = "Format buffer",                                   mode = { "n", "x" } },
 		{ "<leader>rs", "<cmd>lsp restart<CR>",                            desc = "Restart LSP",                                     mode = "n" },
+		{
+			"<leader>fh",
+			function()
+				local bufnr = vim.api.nvim_get_current_buf()
+				local search_dirs, has_clangd = get_include_search_dirs(bufnr)
+				if not has_clangd then
+					vim.notify("clangd non attache sur ce buffer : recherche limitee au dossier courant", vim.log.levels.WARN)
+				end
+
+				require("telescope.builtin").live_grep({
+					additional_args = { "--word-regexp" },
+					search_dirs = search_dirs,
+					prompt_title = "Références : dossier courant + librairies incluses (recursif)",
+				})
+			end,
+			desc = "Rechercher references (mot exact) : dossier courant + librairies incluses, recursif (C/C++)",
+			mode = "n",
+		},
+		{
+			"<leader>fc",
+			function()
+				local origin_bufnr = vim.api.nvim_get_current_buf()
+				local default_word = vim.fn.expand("<cword>")
+				local word = vim.fn.input("Rechercher et classer : ", default_word)
+				if word == "" then
+					return
+				end
+
+				local search_dirs = get_include_search_dirs(origin_bufnr)
+
+				-- Position de definition du symbole sous le curseur de depart, pour
+				-- reperer plus tard laquelle des occurrences trouvees est LA declaration.
+				local def_uri, def_line
+				do
+					local params = vim.lsp.util.make_position_params(0, "utf-16")
+					local def_results = vim.lsp.buf_request_sync(origin_bufnr, "textDocument/definition", params, 2000)
+					for _, res in pairs(def_results or {}) do
+						local r = res.result
+						local loc = r and (r[1] or r)
+						if loc and loc.uri then
+							def_uri = loc.uri
+							def_line = loc.range and loc.range.start.line
+						end
+					end
+				end
+
+				-- Recherche ripgrep synchrone (mot exact) sur dossier courant + librairies incluses
+				local rg_cmd = { "rg", "--vimgrep", "--word-regexp", "--", word }
+				vim.list_extend(rg_cmd, search_dirs)
+				local raw = vim.fn.systemlist(rg_cmd)
+				if #raw == 0 then
+					vim.notify("Aucune occurrence trouvee pour '" .. word .. "'", vim.log.levels.INFO)
+					return
+				end
+
+				local MAX_MATCHES = 150
+				if #raw > MAX_MATCHES then
+					vim.notify(
+						string.format("%d occurrences trouvees, classification limitee aux %d premieres", #raw, MAX_MATCHES),
+						vim.log.levels.WARN
+					)
+				end
+
+				-- Grouper les matches par fichier (un seul buffer/attache clangd par fichier)
+				local by_file, order = {}, {}
+				for i, line in ipairs(raw) do
+					if i > MAX_MATCHES then
+						break
+					end
+					local file, lnum, col, text = line:match("^(.-):(%d+):(%d+):(.*)$")
+					if file then
+						if not by_file[file] then
+							by_file[file] = {}
+							table.insert(order, file)
+						end
+						table.insert(by_file[file], { line = tonumber(lnum), col = tonumber(col), text = text })
+					end
+				end
+
+				local labels = {
+					declaration = "[Déclaration]",
+					assignment = "[Assignation]",
+					same_type = "[Objet même type]",
+				}
+				-- Couleurs distinctes par categorie, pour rester visibles meme apres
+				-- reordonnancement par le tri fuzzy de Telescope (des qu'on tape dans le prompt).
+				local hl_groups = {
+					declaration = "TelescopeCategoryDeclaration",
+					assignment = "TelescopeCategoryAssignment",
+					same_type = "TelescopeCategorySameType",
+				}
+				vim.api.nvim_set_hl(0, "TelescopeCategoryDeclaration", { link = "Function", default = true })
+				vim.api.nvim_set_hl(0, "TelescopeCategoryAssignment", { link = "WarningMsg", default = true })
+				vim.api.nvim_set_hl(0, "TelescopeCategorySameType", { link = "Comment", default = true })
+
+				local categories = { declaration = {}, assignment = {}, same_type = {} }
+
+				for _, file in ipairs(order) do
+					local abs = vim.fn.fnamemodify(file, ":p")
+					local bufnr = vim.fn.bufadd(abs)
+					vim.fn.bufload(bufnr)
+
+					-- Attendre l'attache de clangd sur ce buffer (jusqu'a 3s)
+					local client = nil
+					local waited = 0
+					while waited < 3000 do
+						local cs = vim.lsp.get_clients({ bufnr = bufnr, name = "clangd" })
+						if cs[1] then
+							client = cs[1]
+							break
+						end
+						vim.wait(100)
+						waited = waited + 100
+					end
+
+					local file_uri = vim.uri_from_bufnr(bufnr)
+
+					for _, m in ipairs(by_file[file]) do
+						local category = "same_type"
+
+						if def_uri and file_uri == def_uri and def_line == (m.line - 1) then
+							category = "declaration"
+						elseif client then
+							local hl_params = {
+								textDocument = { uri = file_uri },
+								position = { line = m.line - 1, character = m.col - 1 },
+							}
+							local hl_results = vim.lsp.buf_request_sync(bufnr, "textDocument/documentHighlight", hl_params, 1500)
+							for _, res in pairs(hl_results or {}) do
+								for _, hl in ipairs(res.result or {}) do
+									if hl.range and hl.range.start.line == (m.line - 1) and hl.kind == 3 then
+										category = "assignment"
+									end
+								end
+							end
+						end
+
+						table.insert(categories[category], { filename = abs, lnum = m.line, col = m.col, text = m.text })
+					end
+				end
+
+				-- Entetes de section (non selectionnables) + entrees, dans l'ordre visuel voulu.
+				-- sorting_strategy = "ascending" (plus bas) fait que l'ordre d'insertion ici
+				-- correspond exactement a l'ordre affiche a l'ecran (haut -> bas).
+				local entries = {}
+				for _, key in ipairs({ "declaration", "assignment", "same_type" }) do
+					if #categories[key] > 0 then
+						table.insert(entries, {
+							is_header = true,
+							header_text = string.format("── %s (%d) ──", labels[key], #categories[key]),
+							hl_group = hl_groups[key],
+						})
+						for _, e in ipairs(categories[key]) do
+							table.insert(entries, {
+								filename = e.filename,
+								lnum = e.lnum,
+								col = e.col,
+								raw_text = e.text,
+								hl_group = hl_groups[key],
+							})
+						end
+					end
+				end
+
+				if #entries == 0 then
+					vim.notify("Aucune occurrence classee", vim.log.levels.INFO)
+					return
+				end
+
+				local pickers = require("telescope.pickers")
+				local finders = require("telescope.finders")
+				local conf = require("telescope.config").values
+				local actions = require("telescope.actions")
+				local action_state = require("telescope.actions.state")
+
+				pickers
+					.new({}, {
+						prompt_title = "Références classées : " .. word,
+						sorting_strategy = "ascending",
+						finder = finders.new_table({
+							results = entries,
+							entry_maker = function(entry)
+								if entry.is_header then
+									return {
+										value = entry,
+										display = function()
+											return entry.header_text, { { { 0, #entry.header_text }, entry.hl_group } }
+										end,
+										ordinal = "",
+										is_header = true,
+									}
+								end
+
+								local location = string.format("%s:%d: ", vim.fn.fnamemodify(entry.filename, ":."), entry.lnum)
+								local full = location .. entry.raw_text
+								return {
+									value = entry,
+									display = full,
+									ordinal = entry.raw_text,
+									filename = entry.filename,
+									lnum = entry.lnum,
+									col = entry.col,
+									is_header = false,
+								}
+							end,
+						}),
+						sorter = conf.generic_sorter({}),
+						previewer = conf.grep_previewer({}),
+						attach_mappings = function(prompt_bufnr, map)
+							local function current_is_header()
+								local e = action_state.get_selected_entry()
+								return e ~= nil and e.is_header
+							end
+
+							-- Saute les entetes lors de la navigation (max 50 crans pour eviter toute boucle infinie)
+							local function skip_headers(move_fn)
+								return function()
+									for _ = 1, 50 do
+										move_fn(prompt_bufnr)
+										if not current_is_header() then
+											break
+										end
+									end
+								end
+							end
+
+							local next_skip = skip_headers(actions.move_selection_next)
+							local prev_skip = skip_headers(actions.move_selection_previous)
+
+							map("i", "<Down>", next_skip)
+							map("i", "<C-n>", next_skip)
+							map("n", "j", next_skip)
+							map("i", "<Up>", prev_skip)
+							map("i", "<C-p>", prev_skip)
+							map("n", "k", prev_skip)
+
+							actions.select_default:replace(function()
+								if current_is_header() then
+									return
+								end
+								actions.select_default(prompt_bufnr)
+							end)
+
+							-- Si la selection initiale tombe sur une entete, avancer d'un cran.
+							-- vim.defer_fn (pas vim.schedule) : Telescope refait un premier tri/filtre
+							-- juste apres l'ouverture qui replace la selection sur la ligne 1 (l'entete) ;
+							-- il faut passer apres ce cycle-la.
+							vim.defer_fn(function()
+								if current_is_header() then
+									actions.move_selection_next(prompt_bufnr)
+								end
+							end, 30)
+
+							return true
+						end,
+					})
+					:find()
+			end,
+			desc = "Rechercher et classer (declaration / assignation / objet meme type) (C/C++)",
+			mode = "n",
+		},
 	},
 
 
@@ -132,6 +424,9 @@ return {
 			-- Ensure mason installs the server
 			clangd = {
 				keys = {
+					-- NOTE : cette table "keys" (convention LazyVim) n'est jamais lue par ce config
+					-- (LazyVim n'est pas installe, et config() ci-dessous ne la consulte pas) : elle
+					-- est inerte. <leader>fh a ete deplace dans le "keys" racine du plugin (fonctionnel).
 					{ "<leader>ch", "<cmd>ClangdSwitchSourceHeader<cr>", desc = "Switch Source/Header (C/C++)" },
 				},
 				root_markers = {

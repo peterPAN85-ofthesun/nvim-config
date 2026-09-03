@@ -1,26 +1,20 @@
-binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n,vim,native#,Search word under cursor backward,n,vim,native$,Move to end of line,n,vim,native%,Jump to matching bracket/parenthesis,n,vim,native',Jump to mark (followed by letter),n,vim,native'',Jump back to previous position,n,vim,native*,Search word under cursor forward,n,vim,native.,Repeat last change,n,vim,native/,Search forward,n,vim,native
-0,Move to start of line,n,vim,native
-:e,Edit file,n,vim,native
-:q,Quit,n,vim,native
-:q!,Quit without saving,n,vim,native
-:w,Write/save file,n,vim,native
-:wq,Write and quit,n,vim,native
+binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n,vim,native#,Search word under cursor backward,n,vim,native$,Move to end of line,n,vim,native%,Jump to matching bracket/parenthesis,n,vim,native',Jump to mark (followed by letter),n,vim,native'',Jump back to previous position,n,vim,native*,Search word under cursor forward,n,vim,native.,Repeat last change,n,vim,native/,Search forward,n,vim,native0,Move to start of line,n,vim,native:e,Edit file,n,vim,native:q,Quit,n,vim,native:q!,Quit without saving,n,vim,native:w,Write/save file,n,vim,native:wq,Write and quit,n,vim,native
 ;,Repeat last f/t/F/T,n,vim,native
 ;;,Exit insert mode,i,conf nvim,lua/core/keymaps.lua
 <,Indent left (operator),n,vim,native
 <<,Indent line left,n,vim,native
 <C-Space>,Trigger completion menu,i,conf nvim,lua/plugins/nvim-cmp.lua
 <C-a>,Increment number under cursor,n,vim,native
-<C-b>,Scroll page up,n,vim,native
 <C-b>,Scroll completion docs up,i,conf nvim,lua/plugins/nvim-cmp.lua
+<C-b>,Scroll page up,n,vim,native
 <C-d>,Scroll half page down,n,vim,native
 <C-e>,Abort completion,i,conf nvim,lua/plugins/nvim-cmp.lua
-<C-f>,Scroll completion docs down,i,conf nvim,lua/plugins/nvim-cmp.lua
 <C-f>,Scroll page down,n,vim,native
+<C-f>,Scroll completion docs down,i,conf nvim,lua/plugins/nvim-cmp.lua
 <C-h>,Move cursor to left window,n,conf nvim,lua/core/keymaps.lua
 <C-i>,Jump to newer position in jump list,n,vim,native
-<C-j>,Move cursor to window below,n,conf nvim,lua/core/keymaps.lua
 <C-j>,Select next completion item,i,conf nvim,lua/plugins/nvim-cmp.lua
+<C-j>,Move cursor to window below,n,conf nvim,lua/core/keymaps.lua
 <C-k>,Select previous completion item,i,conf nvim,lua/plugins/nvim-cmp.lua
 <C-k>,Move cursor to window above,n,conf nvim,lua/core/keymaps.lua
 <C-l>,Move cursor to right window,n,conf nvim,lua/core/keymaps.lua
@@ -52,10 +46,10 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <S-F6>,Relancer la dernière option de compilation sélectionnée,n,conf nvim,lua/core/keymaps.lua
 <S-F7>,Afficher/masquer les résultats du compiler,n,conf nvim,lua/core/keymaps.lua
 <S-h>,Go to previous buffer,n,conf nvim,lua/core/keymaps.lua
-<S-i>,Move selected text up,x,conf nvim,lua/core/keymaps.lua
 <S-i>,Move selected text up,v,conf nvim,lua/core/keymaps.lua
-<S-k>,Move selected text down,v,conf nvim,lua/core/keymaps.lua
+<S-i>,Move selected text up,x,conf nvim,lua/core/keymaps.lua
 <S-k>,Move selected text down,x,conf nvim,lua/core/keymaps.lua
+<S-k>,Move selected text down,v,conf nvim,lua/core/keymaps.lua
 <S-l>,Go to next buffer,n,conf nvim,lua/core/keymaps.lua
 <leader>4d,Compile & run current .c file with -g debug flag,n,conf nvim,lua/plugins/42norm.lua
 <leader>4dg,Compiler et lancer gdb sur le fichier courant,n,conf nvim,lua/core/keymaps.lua
@@ -65,6 +59,7 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <leader>4t,Toggle 42 norm format-on-save,n,conf nvim,lua/plugins/42norm.lua
 <leader>?,Show buffer local keymaps with which-key,n,conf nvim,lua/plugins/whichkey.lua
 <leader>D,Show buffer diagnostics (Telescope),n,conf nvim,lua/plugins/lsp/lspconfig.lua
+<leader>E,Ouvrir l explorateur de fichiers dans une fenetre flottante,n,conf nvim,lua/plugins/nvim-tree.lua
 <leader>F,Format buffer (LSP),n,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>F,Format buffer (LSP),x,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>K,Show hover documentation (LSP),n,conf nvim,lua/plugins/lsp/lspconfig.lua
@@ -72,17 +67,19 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <leader>T,Open Terminator in ~/.config/nvim,n,conf nvim,lua/core/keymaps.lua
 <leader>a,Find keybindings (search all bindings),n,conf nvim,lua/core/keymaps.lua
 <leader>bu,Update binding_list.csv from git diff,n,conf nvim,lua/core/keymaps.lua
-<leader>ca,Show code actions (LSP),v,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>ca,Show code actions (LSP),n,conf nvim,lua/plugins/lsp/lspconfig.lua
+<leader>ca,Show code actions (LSP),v,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>ch,Switch between source and header (clangd),n,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>cl,Show LSP definitions/references (Trouble),n,conf nvim,lua/plugins/trouble.lua
 <leader>cs,Show symbols (Trouble),n,conf nvim,lua/plugins/trouble.lua
 <leader>d,Show line diagnostics,n,conf nvim,lua/plugins/lsp/lspconfig.lua
-<leader>e,Toggle file explorer (NvimTree),n,conf nvim,lua/plugins/nvim-tree.lua
+<leader>e,Ouverture/fermeture de l explorateur de fichiers (panel lateral),n,conf nvim,lua/plugins/nvim-tree.lua
 <leader>fb,Find buffers (Telescope),n,conf nvim,lua/plugins/telescope.lua
+<leader>fc,Rechercher et classer (declaration / assignation / objet meme type) (C/C++),n,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>ff,Find files (Telescope),n,conf nvim,lua/plugins/telescope.lua
 <leader>fg,Live grep in files (Telescope),n,conf nvim,lua/plugins/telescope.lua
-<leader>fx,Grep word under cursor (Telescope),n,conf nvim,lua/plugins/telescope.lua
+<leader>fh,Rechercher references (mot exact) : dossier courant + librairies incluses (recursif) (C/C++),n,conf nvim,lua/plugins/lsp/lspconfig.lua
+<leader>fx,Rechercher les références exactes (mot entier) pour une variable ou fonction,n,conf nvim,lua/plugins/telescope.lua
 <leader>g0,Conflict: choose none,n,conf nvim,lua/plugins/git-conflict.lua
 <leader>gH,Diffview history (repo),n,conf nvim,lua/plugins/diffview.lua
 <leader>gb,Conflict: choose both,n,conf nvim,lua/plugins/git-conflict.lua
@@ -92,12 +89,20 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <leader>go,Conflict: choose ours,n,conf nvim,lua/plugins/git-conflict.lua
 <leader>gt,Conflict: choose theirs,n,conf nvim,lua/plugins/git-conflict.lua
 <leader>gx,Close Diffview,n,conf nvim,lua/plugins/diffview.lua
+<leader>h1,Harpoon: aller au fichier 1,n,conf nvim,lua/plugins/harpoon.lua
+<leader>h2,Harpoon: aller au fichier 2,n,conf nvim,lua/plugins/harpoon.lua
+<leader>h3,Harpoon: aller au fichier 3,n,conf nvim,lua/plugins/harpoon.lua
+<leader>h4,Harpoon: aller au fichier 4,n,conf nvim,lua/plugins/harpoon.lua
 <leader>hB,Toggle current line git blame,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>hD,Show git diff against HEAD~,n,conf nvim,lua/plugins/gitsigns.lua
+<leader>hP,Harpoon: marque précédente,n,conf nvim,lua/plugins/harpoon.lua
 <leader>hR,Reset buffer to HEAD,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>hS,Stage entire buffer,n,conf nvim,lua/plugins/gitsigns.lua
+<leader>ha,Harpoon: ajouter le fichier courant,n,conf nvim,lua/plugins/harpoon.lua
 <leader>hb,Show git blame for line,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>hd,Show git diff,n,conf nvim,lua/plugins/gitsigns.lua
+<leader>he,Harpoon: afficher le menu rapide,n,conf nvim,lua/plugins/harpoon.lua
+<leader>hn,Harpoon: marque suivante,n,conf nvim,lua/plugins/harpoon.lua
 <leader>hp,Preview git hunk,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>hr,Reset git hunk,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>hr,Reset git hunk,v,conf nvim,lua/plugins/gitsigns.lua
@@ -105,8 +110,8 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <leader>hs,Stage git hunk,v,conf nvim,lua/plugins/gitsigns.lua
 <leader>hu,Undo stage git hunk,n,conf nvim,lua/plugins/gitsigns.lua
 <leader>mf,Toggle format-on-save,n,conf nvim,lua/plugins/conform.lua
-<leader>mp,Format file or range (conform),n,conf nvim,lua/plugins/conform.lua
 <leader>mp,Format file or range (conform),v,conf nvim,lua/plugins/conform.lua
+<leader>mp,Format file or range (conform),n,conf nvim,lua/plugins/conform.lua
 <leader>nh,Clear search highlight,n,conf nvim,lua/core/keymaps.lua
 <leader>rn,Rename symbol (LSP),n,conf nvim,lua/plugins/lsp/lspconfig.lua
 <leader>rs,Restart LSP,n,conf nvim,lua/plugins/lsp/lspconfig.lua
@@ -156,6 +161,7 @@ a,Enter insert mode after cursor,n,vim,native
 b,Move to start of previous word,n,vim,native
 c,Change (operator),n,vim,native
 cc,Change line,n,vim,native
+cd,Changer le dossier courant Neovim vers le dossier sous le curseur (nvim-tree),n,conf nvim,lua/plugins/nvim-tree.lua
 cw,Change word,n,vim,native
 d,Delete (operator),n,vim,native
 dd,Delete line,n,vim,native

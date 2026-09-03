@@ -27,6 +27,7 @@ return {
       dashboard.button("n", "  New file", ":lua require('alpha').new_file()<CR>"),
       dashboard.button("r", "  Recent files", ":Telescope oldfiles<CR>"),
       dashboard.button("g", "  Find text", ":Telescope live_grep<CR>"),
+      dashboard.button("h", "  Harpoon", ":lua require('harpoon').ui:toggle_quick_menu(require('harpoon'):list())<CR>"),
       dashboard.button("c", "  Configuration", ":e $MYVIMRC<CR>"),
       dashboard.button("l", "󰒲  Lazy", ":Lazy<CR>"),
       dashboard.button("m", "  Mason", ":Mason<CR>"),

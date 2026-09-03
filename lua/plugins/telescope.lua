@@ -61,12 +61,7 @@ return {
       "<cmd>Telescope buffers<cr>",
       { desc = "Recherche de chaînes de caractères dans les noms de buffers" }
     )
-    keymap.set(
-      "n",
-      "<leader>fx",
-      "<cmd>Telescope grep_string<cr>",
-      { desc = "Recherche de la chaîne de caractères sous le curseur" }
-    )
+    keymap.set("n", "<leader>fx", function() require("telescope.builtin").live_grep({ additional_args = { "--word-regexp" }, prompt_title = "Référence d'un mot/variable/fonction" }) end, { desc = "Rechercher les références exactes (mot entier) pour une variable ou fonction" })
   end,
 }
 
