@@ -56,6 +56,7 @@ return {
 				"ts_ls",
 				"yamlls",
 				"clangd",
+				"neocmake", -- paquet Mason "neocmakelsp" (binaire Rust, pas de Python)
 			},
 			-- roslyn.nvim démarre lui-même le serveur C# : on empêche mason-lspconfig
 			-- d'activer automatiquement un éventuel omnisharp résiduel (incompatible avec Neovim).

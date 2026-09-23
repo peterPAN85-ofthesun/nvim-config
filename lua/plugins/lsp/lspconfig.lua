@@ -588,6 +588,14 @@ return {
 			},
 		})
 
+		-- CMake LSP : neocmakelsp (binaire Rust, aucune dépendance Python).
+		-- On n'utilise pas cmake-language-server : il exige Python <3.14 (système en 3.14)
+		-- et sa version 0.1.11 est de toute façon cassée avec pygls >= 2.
+		-- snippetSupport est requis pour que neocmakelsp renvoie des complétions.
+		vim.lsp.config("neocmake", {
+			capabilities = capabilities,
+		})
+
 		-- GDScript LSP (connecté à Godot Editor)
 		local util = require("lspconfig.util")
 
@@ -604,6 +612,13 @@ return {
 			pattern = "rust",
 			callback = function()
 				vim.lsp.enable("rust_analyzer")
+			end,
+		})
+
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = "cmake",
+			callback = function()
+				vim.lsp.enable("neocmake")
 			end,
 		})
 
