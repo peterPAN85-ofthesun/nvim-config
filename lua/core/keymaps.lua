@@ -10,15 +10,30 @@ keymap("i", ";;", "<ESC>", { desc = "Sortir du mode insertion avec ;;" })
 -- on efface le surlignage de la recherche
 keymap("n", "<leader>nh", ":nohl<CR>", { desc = "Effacer le surlignage de la recherche" })
 
--- I déplace le texte sélectionné vers le haut en mode visuel (activé avec v)
-keymap("v", "<S-i>", ":m .-2<CR>==", { desc = "Déplace le texte sélectionné vers le haut en mode visuel" })
--- K déplace le texte sélectionné vers le bas en mode visuel (activé avec v)
-keymap("v", "<S-k>", ":m .+1<CR>==", { desc = "Déplace le texte sélectionné vers le bas en mode visuel" })
+-- En mode visuel bloc (CTRL-V), on laisse passer la touche native au lieu du
+-- déplacement de lignes : I insère devant le bloc, K reste le lookup natif.
+local function unless_blockwise(keys, native)
+	local blockwise = vim.api.nvim_replace_termcodes("<C-v>", true, true, true)
+	return function()
+		if vim.fn.mode() == blockwise then
+			return native
+		end
+		return keys
+	end
+end
 
--- I déplace le texte sélectionné vers le haut en mode visuel bloc (activé avec V)
-keymap("x", "<S-i>", ":move '<-2<CR>gv-gv", { desc = "Déplace le texte sélectionné vers le haut en mode visuel bloc" })
--- K déplace le texte sélectionné vers le bas en mode visuel (activé avec V)
-keymap("x", "<S-k>", ":move '>+1<CR>gv-gv", { desc = "Déplace le texte sélectionné vers le bas en mode visuel bloc" })
+-- I déplace le texte sélectionné vers le haut en mode visuel (v / V)
+keymap("v", "<S-p>", unless_blockwise(":m .-2<CR>==", "I"),
+	{ expr = true, desc = "Déplace le texte sélectionné vers le haut en mode visuel (I natif en bloc)" })
+-- K déplace le texte sélectionné vers le bas en mode visuel (v / V)
+keymap("v", "<S-m>", unless_blockwise(":m .+1<CR>==", "K"),
+	{ expr = true, desc = "Déplace le texte sélectionné vers le bas en mode visuel" })
+
+-- Idem pour le mode visuel exclusif (x), qui recouvre aussi le mode bloc
+keymap("x", "<S-p>", unless_blockwise(":move '<-2<CR>gv-gv", "I"),
+	{ expr = true, desc = "Déplace le texte sélectionné vers le haut en mode visuel bloc (I natif en bloc)" })
+keymap("x", "<S-m>", unless_blockwise(":move '>+1<CR>gv-gv", "K"),
+	{ expr = true, desc = "Déplace le texte sélectionné vers le bas en mode visuel bloc" })
 
 -- Changement de fenêtre avec Ctrl + déplacement uniquement au lieu de Ctrl-w + déplacement
 keymap("n", "<C-h>", "<C-w>h", { desc = "Déplace le curseur dans la fenêtre de gauche" })

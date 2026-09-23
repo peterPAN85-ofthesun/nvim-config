@@ -46,10 +46,32 @@ return {
             enable = true,
             picker = function()
               local ok, picker = pcall(require, "window-picker")
-              if ok then
-                return picker.pick_window()
+              if not ok then
+                return -1
               end
-              return nil
+
+              -- Fenetres reellement selectionnables : non flottantes, hors
+              -- explorateurs et buffers speciaux (memes regles que les
+              -- filter_rules de window-picker).
+              local excluded_ft = { NvimTree = true, ["neo-tree"] = true, notify = true }
+              local excluded_bt = { terminal = true, quickfix = true }
+              local candidates = vim.tbl_filter(function(win)
+                if vim.api.nvim_win_get_config(win).relative ~= "" then
+                  return false
+                end
+                local buf = vim.api.nvim_win_get_buf(win)
+                return not excluded_ft[vim.bo[buf].filetype] and not excluded_bt[vim.bo[buf].buftype]
+              end, vim.api.nvim_tabpage_list_wins(0))
+
+              -- Aucune candidate (nvim-tree seul dans l onglet) : -1 laisse
+              -- nvim-tree creer lui-meme une fenetre, au lieu du warning
+              -- "No windows left to pick after filtering" (qui renvoie nil,
+              -- interprete comme une annulation par nvim-tree).
+              if #candidates == 0 then
+                return -1
+              end
+
+              return picker.pick_window()
             end,
           },
         },

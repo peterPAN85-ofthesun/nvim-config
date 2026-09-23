@@ -46,10 +46,10 @@ binding,function,mode,source,file",",Repeat last f/t/F/T in opposite direction,n
 <S-F6>,Relancer la dernière option de compilation sélectionnée,n,conf nvim,lua/core/keymaps.lua
 <S-F7>,Afficher/masquer les résultats du compiler,n,conf nvim,lua/core/keymaps.lua
 <S-h>,Go to previous buffer,n,conf nvim,lua/core/keymaps.lua
-<S-i>,Move selected text up,v,conf nvim,lua/core/keymaps.lua
-<S-i>,Move selected text up,x,conf nvim,lua/core/keymaps.lua
-<S-k>,Move selected text down,x,conf nvim,lua/core/keymaps.lua
-<S-k>,Move selected text down,v,conf nvim,lua/core/keymaps.lua
+<S-p>,Move selected text up,v,conf nvim,lua/core/keymaps.lua
+<S-p>,Move selected text up,x,conf nvim,lua/core/keymaps.lua
+<S-m>,Move selected text down,x,conf nvim,lua/core/keymaps.lua
+<S-m>,Move selected text down,v,conf nvim,lua/core/keymaps.lua
 <S-l>,Go to next buffer,n,conf nvim,lua/core/keymaps.lua
 <leader>4d,Compile & run current .c file with -g debug flag,n,conf nvim,lua/plugins/42norm.lua
 <leader>4dg,Compiler et lancer gdb sur le fichier courant,n,conf nvim,lua/core/keymaps.lua
