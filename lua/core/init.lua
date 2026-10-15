@@ -1,5 +1,6 @@
 require("core.options")
 require("core.keymaps")
+require("core.folding")
 require("core.headertosource")
 require("core.smart_comment")
 require("core.binding_updater")
