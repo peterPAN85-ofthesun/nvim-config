@@ -124,7 +124,11 @@ def reindent(lines):
             in_block_comment = True
         if s.startswith('}'):
             depth = max(0, depth - 1)
-        out.append('\t' * depth + s + '\n')
+        # Keep deeper indentation from c_formatter_42 (continuation lines of
+        # wrapped statements, bodies of brace-less if/while...)
+        lead = line[:len(line) - len(line.lstrip(' \t'))]
+        orig = len(lead.expandtabs(TAB_WIDTH)) // TAB_WIDTH
+        out.append('\t' * max(depth, orig) + s + '\n')
         if s.endswith('{'):
             depth += 1
     return out
@@ -181,6 +185,19 @@ sys.stdout.write(''.join(fix_comma_spacing(line) for line in out))
 			command = vim.fn.executable(c42_bin) == 1 and c42_bin or "c_formatter_42",
 			stdin = true,
 		}
+
+		-- Live indentation while typing (42 mode only, see core/norm42_indent.lua).
+		-- Scheduled so it wraps the indentexpr set by treesitter's FileType autocmd.
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = { "c", "cpp" },
+			callback = function(ev)
+				vim.schedule(function()
+					if vim.api.nvim_buf_is_valid(ev.buf) then
+						require("core.norm42_indent").attach(ev.buf)
+					end
+				end)
+			end,
+		})
 
 		-- Toggle 42 norm mode (controls format-on-save behavior for C/H files)
 		local function toggle_norm42()

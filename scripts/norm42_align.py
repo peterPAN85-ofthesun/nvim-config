@@ -69,7 +69,11 @@ def reindent(lines):
             in_block_comment = True
         if s.startswith('}'):
             depth = max(0, depth - 1)
-        out.append('\t' * depth + s + '\n')
+        # Keep deeper indentation from c_formatter_42 (continuation lines of
+        # wrapped statements, bodies of brace-less if/while...)
+        lead = line[:len(line) - len(line.lstrip(' \t'))]
+        orig = len(lead.expandtabs(TAB_WIDTH)) // TAB_WIDTH
+        out.append('\t' * max(depth, orig) + s + '\n')
         if s.endswith('{'):
             depth += 1
     return out

@@ -104,7 +104,7 @@ gR                     " Show references (Telescope, lspconfig.lua:91)
 ## Important Configuration Details
 
 ### Editor Settings (core/options.lua)
-- **Indentation**: 2 spaces, tabs NOT expanded to spaces (expandtab=false)
+- **Indentation**: tabs displayed as 4 columns (matches 42 norm), tabs NOT expanded to spaces (expandtab=false)
 - **Clipboard**: Uses system clipboard by default
 - **Leader key**: Space (set in core/keymaps.lua:2)
 - **Exit insert mode**: Type `;;` instead of ESC (keymaps.lua:8)
