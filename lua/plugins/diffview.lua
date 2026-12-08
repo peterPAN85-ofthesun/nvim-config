@@ -19,6 +19,16 @@ return {
 	end,
 	opts = {
 		enhanced_diff_hl = true,
+		-- Désactive les keymaps de conflit par défaut (<leader>co/ct/cb/ca, dx…) :
+		-- doublons de <leader>gm* (core/merge.lua), ]x / [x remplacés par <leader>gmx / gmX et <leader>ca écrasait Code Action.
+		keymaps = (function()
+			local off = {}
+			for _, lhs in ipairs({ "<leader>co", "<leader>ct", "<leader>cb", "<leader>ca", "dx",
+				"<leader>cO", "<leader>cT", "<leader>cB", "<leader>cA", "dX", "]x", "[x" }) do
+				table.insert(off, { "n", lhs, false })
+			end
+			return { view = off, file_panel = off }
+		end)(),
 		view = {
 			-- Résolution de conflits : OURS | THEIRS en haut, fichier fusionné en
 			-- bas. (Passer à "diff4_mixed" pour avoir aussi la BASE en haut.)

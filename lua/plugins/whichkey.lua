@@ -3,6 +3,10 @@ return {
 	event = "VeryLazy",
 	opts = {
 		win = { border = "rounded" },
+		spec = {
+			{ "<leader>g", group = "git / diffview" },
+			{ "<leader>gm", group = "merge / conflits" },
+		},
 	},
 	keys = {
 		{
